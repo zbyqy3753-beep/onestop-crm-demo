@@ -54,7 +54,17 @@ test("סבב 81: תשע הרשומות שמדפיסות שורת מדרגות ל
   const printed = Object.fromEntries(
     P.map((p) => [String(p.id), usableLineTiers(p)]).filter(([, t]) => t.length > 0),
   );
+  /*
+   * ⚠️ ומסבב 92 **עשר**: id 42 נוספה. השער החוסם של סבב 81
+   * דווקא מחזיק: id 42 כן נושאת `למשך` ולכן `TIER_TIME_CLAIM`
+   * נדלק עליה — והמדרגה עוברת רק כי `tierPricePeriod` קורא
+   * `למשך שנתיים` **צמוד לסכום**, ולכן השורה מודפסת עם
+   * הסיומת `(למשך שנתיים)` ולא כמחירון קבע. זה מה שמבדיל
+   * אותה מ-id 59 ו-id 87, שהתקופה שלהן מוצהרת על הבלוק ולכן
+   * נשארות חסומות. ראה `round92-format.test.mjs`.
+   */
   assert.deepEqual(printed, {
+    42: [{ lines: 3, price: 30 }],
     129: [{ lines: 2, price: 35 }],
     48: [{ lines: 2, price: 25.9 }],
     57: [

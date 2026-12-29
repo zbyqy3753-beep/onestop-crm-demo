@@ -64,8 +64,12 @@ test("`מנווים` נקרא כיחידת מדרגה, ובאפס תזוזה", (
   const tiers = Object.fromEntries(
     PKGS.map((p) => [String(p.id), fmt.usableLineTiers(p)]).filter(([, t]) => t && t.length),
   );
+  // ⚠️ id 42 נוספה בסבב 92 (`PROSE_TIER[4]`, ה-boilerplate של HOT שהסכום
+  // והכמות שלו בשתי פסקאות), בעקבות הכרעה מפורשת של בעל
+  // המערכת (29.12.2026). הלקסיקון של הבדיקה הזו (`מנווים`) לא
+  // נגע — החלופה החדשה משתמשת באותו `TIER_UNIT` בלי להרחיבו.
   assert.deepEqual(Object.keys(tiers).sort((a, b) => Number(a) - Number(b)), [
-    "1", "2", "11", "36", "37", "48", "57", "68", "129",
+    "1", "2", "11", "36", "37", "42", "48", "57", "68", "129",
   ]);
   assert.deepEqual(tiers["57"], [
     { lines: 3, price: 33 },

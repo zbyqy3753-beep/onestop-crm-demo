@@ -78,7 +78,14 @@ test("אפס תזוזה: אף רשומה בקטלוג לא קיבלה מדרגה
   const fromProse = PKGS.filter(
     (p) => p.category === "cellular" && p.spec?.lineTiers == null && usableLineTiers(p).length > 0,
   ).map((p) => String(p.id));
-  assert.deepEqual(fromProse.sort(), ["1", "11", "129", "2", "48"].sort());
+  // ⚠️ ומסבב 92 id 42 ברשימה: הסכום והכמות שלה יושבים בשתי
+  // פסקאות, ו-`PROSE_TIER[4]` הוא החלופה היחידה שחוצה במכוון את
+  // מפריד הבלוקים. זה **אינו** היפוך של ההכרעה על id 28
+  // שנבדקת בבדיקה שמעל: שם האיסור הוא על **הרחבת החלון
+  // הקיים** `[^.\n•]{0,30}`, ו-id 28 עדיין שותקת (הכמות שלה היא
+  // סודר אחרי היחידה, `לכל קו שני`, ואין לה עוגן כמו
+  // `לחודש למנוי`/`לרוכשים`). ראה `round92-format.test.mjs`.
+  assert.deepEqual(fromProse.sort(), ["1", "11", "129", "2", "42", "48"].sort());
 
   const fromSpec = PKGS.filter((p) => Array.isArray(p.spec?.lineTiers)).map((p) => String(p.id));
   assert.deepEqual(fromSpec.sort(), ["36", "37", "57", "68"].sort());
