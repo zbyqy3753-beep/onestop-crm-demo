@@ -572,7 +572,8 @@ export function hasAnyFilterControl(packages: Package[], f: CatalogFilters): boo
    *
    * ⚠️ אינו נגיש ב-18 המשטחים שהדף מגיש היום (3 לשוניות + 15 מקטעי
    * עמוד ספק): הקרוב ביותר הוא `provider/sting-tv#home`, שניצל רק
-   * בזכות `types === 2`, וארבעת המשטחים עם `types === 1` כולם חשמל,
+   * בזכות `types === 2`, ושני המשטחים עם `types === 1` שניהם חשמל
+   * (`provider/hot-energy#electricity`, `provider/bezeq-energy#electricity`),
    * ששם `!isElectric` מכבה את הענף ממילא. שער לרענון הבא.
    */
   const bounds = priceBoundsOf(packages.filter((p) => matchesFilters(p, f, "maxPrice")));
