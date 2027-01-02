@@ -2044,10 +2044,25 @@ const TRUNCATED = /…\s*$/;
  * (157 ועוד ארבע של חשמל: 146, 147, 149, 150), ולכן הבריכה של היום
  * אינה משתנה. נמדד; קודם נכתב כאן "ארבע ועוד שלוש".
  */
+/*
+ * ⚠️ וגם `logicName` — השדה הרביעי ש-`gateText` קורא, והיחיד שהשער
+ * הזה לא קרא. הקובץ מצהיר בעצמו (מעל `hasReadableName`) שעל רשומה
+ * בלי `description` ובלי `benefits` השם הוא "הראיה היחידה שקיימת",
+ * ויש שש כאלה בקטלוג היום (ids 51, 18, 22, 29, 100, 144). נמדד על
+ * שיבוט של id 121 (`wecom300GB 5G`, הנבחרת בקו בודד) ב-₪25: אותו
+ * טקסט קטוע בדיוק נפסל כשהוא יושב ב-`description` ו**עבר** כשהוא
+ * יושב בשם — והכותרת עלתה מ-₪3,192 ל-₪3,300 על טקסט שאיש לא קרא.
+ *
+ * באותו חריג של `benefits`: `rawName` הוא שדה שהמחלץ כותב (8 רשומות
+ * נושאות אותו היום), ולכן שם שהוא רישא **שלמה** של `description` לא
+ * איבד ראיה ואינו פוסל. נמדד: אפס רשומות בקטלוג נושאות שם קטוע,
+ * ולכן הבריכה (11 סלולר, 2 בית) והבחירות בכל מסלול ובכל כמות אינן
+ * זזות. זה שער לרענון הבא, בכיוון הפסילה בלבד.
+ */
 function evidenceTruncated(p: Package): boolean {
   const desc = typeof p.description === "string" ? p.description : "";
   if (TRUNCATED.test(desc)) return true;
-  for (const field of [p.benefits, p.priceAfterPromoNote]) {
+  for (const field of [logicName(p), p.benefits, p.priceAfterPromoNote]) {
     if (typeof field !== "string" || !TRUNCATED.test(field)) continue;
     const head = field.replace(TRUNCATED, "").trimEnd();
     if (head !== "" && desc.includes(head)) continue;

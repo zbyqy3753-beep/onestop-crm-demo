@@ -407,10 +407,28 @@ const intlExtra = (pkg: Package, value: number) =>
  */
 const SHARED_USAGE_CAP = /(?<![א-ת])ו?עד\s*(\d[\d,]*)\s*יחידות\s*שימוש/g;
 
+/**
+ * ⚠️ והצורה השכנה, בלי `עד` ובלי `יחידות שימוש`: **מספר אחד שחולש על
+ * שתי הקטגוריות בנשימה אחת.** id 57 (`Partner Star`, ₪39.9) כותבת
+ * "כולל 3500 שיחות והודעות", והמחלץ גזר ממנה `minutes: 3500` **וגם**
+ * `sms: 3500` — שני שדות מאותו מספר יחיד. השער שלמעלה דרש את שתי
+ * המילים, ולכן הכרטיס הדפיס `3,500` מתחת ל"דקות שיחה" ו-`3,500` מתחת
+ * ל"הודעות SMS": 7,000 יחידות על רשומה שמסרה 3,500 יחד — בדיוק
+ * ההבטחה הכפולה שהשער הזה נבנה למנוע, רק בניסוח שהקטלוג משתמש בו
+ * בפועל. הדרישה ל-`ו` הצמודה היא מה שמפריד את הצורה הזו מ"3500 דקות
+ * ו-500 הודעות", שבה שני המספרים באמת נפרדים.
+ *
+ * נמדד: id 57 היא ההתאמה היחידה בקטלוג. הסייג מודפס ולא נמחק מספר,
+ * מאותו כלל של השער שמעליו, ולכן אף מספר אינו זז.
+ */
+const SHARED_USAGE_PAIR = /(\d[\d,]*)\s*(?:שיחות|דקות)\s*ו(?:הודעות|שיחות)/g;
+
 function sharedUsageCapAt(pkg: Package, value: number): boolean {
   const prose = [logicName(pkg), pkg.description, pkg.benefits].filter(Boolean).join(" ");
-  for (const m of prose.matchAll(SHARED_USAGE_CAP)) {
-    if (Number(String(m[1]).replace(/,/g, "")) === value) return true;
+  for (const pattern of [SHARED_USAGE_CAP, SHARED_USAGE_PAIR]) {
+    for (const m of prose.matchAll(pattern)) {
+      if (Number(String(m[1]).replace(/,/g, "")) === value) return true;
+    }
   }
   return false;
 }
